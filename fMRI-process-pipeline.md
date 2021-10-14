@@ -26,6 +26,12 @@ done
 ```
 > you can write a for loop to unzip all modality file for each subjects or excute above script for each modality
 
-this unzip step will take a long time to do and you can use GNU Parallel to speed it or screen to make it excute silencely. 
+this unzip step will take a long time to do and you can use GNU Parallel to speed it or screen to make it excute silencely.
+for example,you can typo like follows to do it:
+```
+cd /HCP_ALL_family_process_dir/code/
+screen 
+sh unzip_fie.sh
+```
 
 
