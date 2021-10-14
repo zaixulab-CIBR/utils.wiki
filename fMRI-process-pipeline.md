@@ -18,20 +18,26 @@ sh unzip_fie.sh
 ```
 > the unzip_file.sh as follows:
 ```
+mkdir /HCP_unzip_data_dir/Language_Task_fMRI_Preprocessed
 for file in `cat language_file_sub.txt`
 do
-  unzip -q -d /HCP_unzip_data_dir ${file}
+  unzip -q -d /HCP_unzip_data_dir/Language_Task_fMRI_Preprocessed ${file}
   echo $file
 done 
 ```
 > you can write a for loop to unzip all modality file for each subjects or excute above script for each modality
 
 this unzip step will take a long time to do and you can use GNU Parallel to speed it or screen to make it excute silencely.
-for example,you can typo like follows to do it:
+> for example,you can typo like follows to do it:
 ```
 cd /HCP_ALL_family_process_dir/code/
 screen 
 sh unzip_fie.sh
 ```
+> and then you can first press "**ctrl+A**" and then press "**D**" to leave it. 
+
+After you unzip all modality of HCP_ALL_family dataset, you can give a through to the image store structure of one subject because of the standard orginazition of the HCP style datasets.
+
+We use a example subject from tfMRI_LANGUAGE task to explain the store structure, and the rest fmri data was stored as same as task fmri. However, the rest fmri dataset did not have the EVs folder caused by no event were shown to subjects (obviously, there are no task).
 
 
