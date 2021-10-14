@@ -87,9 +87,14 @@ those five files are necessary for future process. If you interested in the othe
 
 [HCP 1200-subjects-data-release](https://www.humanconnectome.org/study/hcp-young-adult/document/1200-subjects-data-release)
 
-Besides the fmri data, we also need to use the Structural MRI data for each subject. So, let's take a look on a structural MRI folder of example subject.  
+Besides the fmri data, we also need to use the Structural MRI data for each subject. So, let's take a look on a structural MRI folder of example subject.
 
+![](https://github.com/zaixulab-CIBR/utils/blob/main/picture/sbu_structure_folder.png)
 
+we should use the files in **MNINonLinear** folder, and the surf file including Thickness, curvature,SmoothedMyelinMap and other surface file from freesufer can be found in the **MNINonLinear** folder, and the **fsaverage_LR32k** folder contains all file were registered into fsLR_32k space. What we need is the _**wmparc.2.nii.gz**_ image, which stored in **ROIs** folder and it contains the label of whiter mask and CSF mask. If you don't know why we need the WM mask and CSF mask, please check follow website:  
 
+[perform aCompCor on HCP data](https://mandymejia.com/2021/01/29/how-to-perform-compcor-on-hcp-fmri-data-in-r/)  
+  
+we can use the wmparc.2.nii.gz file to extract the signal of Whiter matter and CSF for each subject , and save them in txt file for future process.
 
- 
+Now, we have a sample understanding about HCP-style image and the structure of the storage of HCP datasets. Next, we will move on what is BIDS protocal and how to prepare files for post-denoise.
