@@ -40,4 +40,19 @@ After you unzip all modality of HCP_ALL_family dataset, you can give a through t
 
 We use a example subject from tfMRI_LANGUAGE task to explain the store structure, and the rest fmri data was stored as same as task fmri. However, the rest fmri dataset did not have the EVs folder caused by no event were shown to subjects (obviously, there are no task).
 
+![](https://github.com/zaixulab-CIBR/utils/blob/main/picture/sub_struct.png)
 
+the Results folder contains LR scans and RL scans fmri data, which have been processed by HCP minimal preprocess pipeline, if you did not familiar with HCP pipeline, please read follow artical:
+
+[HCP minimal preprocess pipeline ](https://www.sciencedirect.com/science/article/pii/S1053811913005053?via%3Dihub)
+
+In summary, the file that we got have been removed spatial distortions, realigned volumes to compensate for subject motion, registered to the structural, normalized to a global mean, masked by the data with the final brain mask and projected into the CIFTI grayordinate standard space(91k space). If you don't familair with the CIFTI file format, please check follow website:  
+
+[ Brainordinate and CIFTI file ](https://wiki.humanconnectome.org/display/WBPublic/Workbench+Glossary)  
+
+[ ciftiTools ](https://github.com/mandymejia/ciftiTools)
+
+So, we need to do post-process to denoise the fMRI data. The post-process almost for resting fmri data, but some times, we need to regress the task information from task fmri data and regard it as resting state. We can talk about it in later. 
+> Now, we can take a look into the LR scans and RL scans folder:
+
+![](https://github.com/zaixulab-CIBR/utils/blob/main/picture/sub_fmri_folder_struct.png)
