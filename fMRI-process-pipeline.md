@@ -59,4 +59,14 @@ So, we need to do post-process to denoise the fMRI data. The post-process almost
 
 we can see the only difference between the RL and LR folder is the phase encode direction of fmri scans, if you are curious about the affects of phase ecode on fMRI data, pleas check follow links:
 [How do you pick which anatomic direction to use for frequency- or phase-encoding? ](http://mriquestions.com/choosing-pefe-direction.html)
-and this artical:[Effect of phase-encoding direction on group analysis of resting-state functional magnetic resonance imaging](https://onlinelibrary.wiley.com/doi/10.1111/pcn.12677)
+and this artical:[Effect of phase-encoding direction on group analysis of resting-state functional magnetic resonance imaging](https://onlinelibrary.wiley.com/doi/10.1111/pcn.12677)  
+
+The most important files for fMRI data (both task and resting data)including:  
+1. **Movement_Regressors.txt**,  
+2. **Movement_RelativeRMS.txt**,   
+3. **tfMRI_LANGUAGE_RL_Atlas.dtseries.nii**, 
+4. **tfMRI_LANGUAGE_RL_Atlas_MSMAll.dtseries.nii**,  
+5. **tfMRI_LANGUAGE_RL_Atlas.dtseries.nii**  
+
+the Movement_AbsoluteRMS_mean.txt contains 12 variables. The first six variables(trans_x,y,z(mm) and rotation_x,y,z(deg) ) are the motion parameters estimates from a rigid-body transformation to [the SBRef image](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3720828/) acquired at the start of each fMRI scan. The second six variables are temporal derivatives of those motion parameters. If you did not famlilar with motion detection and correction for fMRI data, please read follow papers and more paper related to it (motion control is very important for fMRI research).
+ 
