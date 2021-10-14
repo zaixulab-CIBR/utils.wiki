@@ -59,4 +59,4 @@ So, we need to do post-process to denoise the fMRI data. The post-process almost
 
 we can see the only difference between the RL and LR folder is the phase encode direction of fmri scans, if you are curious about the affects of phase ecode on fMRI data, pleas check follow links:
 [How do you pick which anatomic direction to use for frequency- or phase-encoding? ](http://mriquestions.com/choosing-pefe-direction.html)
-
+and this artical:[Effect of phase-encoding direction on group analysis of resting-state functional magnetic resonance imaging](https://onlinelibrary.wiley.com/doi/10.1111/pcn.12677)
