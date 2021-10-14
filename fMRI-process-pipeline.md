@@ -18,10 +18,10 @@ sh unzip_fie.sh
 ```
 > the unzip_file.sh as follows:
 ```
-fmri_data_orgin_path=/HCP_orgin_data_dir/Language_Task_fMRI_Preprocessed/
 for file in `cat language_file_sub.txt`
 do
-  unzip -d /HCP_unzip_data_dir ${fmri_data_orgin_path}/${file}
+  unzip -d /HCP_unzip_data_dir ${file}
+  echo $file
 done 
 ```
 > you can write a for loop to unzip all modality file for each subjects or excute above script for each modality
