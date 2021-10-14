@@ -64,7 +64,7 @@ and this artical:[Effect of phase-encoding direction on group analysis of restin
 The most important files for fMRI data (both task and resting data)including:  
 1. **Movement_Regressors.txt**,  
 2. **Movement_RelativeRMS.txt**,   
-3. ** tfMRI_LANGUAGE_RL.nii.gz**, 
+3. **tfMRI_LANGUAGE_RL.nii.gz**, 
 4. **tfMRI_LANGUAGE_RL_Atlas_MSMAll.dtseries.nii**,  
 5. **tfMRI_LANGUAGE_RL_Atlas.dtseries.nii**  
 
