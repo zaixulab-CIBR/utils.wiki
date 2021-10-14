@@ -52,7 +52,7 @@ In summary, the file that we got have been removed spatial distortions, realigne
 
 [ ciftiTools ](https://github.com/mandymejia/ciftiTools)
 
-So, we need to do post-process to denoise the fMRI data. The post-process almost for resting fmri data, but some times, we need to regress the task information from task fmri data and regard it as resting state. We can talk about it in later. 
+So, we need to do post-process to denoise the fMRI data. The post-process almost for resting fmri data, but some times, we need to regress the task information (which has been recorded as the time onset and duration stored in EVs folder) from task fmri data and regard it as resting state. We can talk about it in later. 
 > Now, we can take a look into the LR scans and RL scans folder:
 
 ![](https://github.com/zaixulab-CIBR/utils/blob/main/picture/sub_fmri_folder_struct.png)
@@ -64,9 +64,32 @@ and this artical:[Effect of phase-encoding direction on group analysis of restin
 The most important files for fMRI data (both task and resting data)including:  
 1. **Movement_Regressors.txt**,  
 2. **Movement_RelativeRMS.txt**,   
-3. **tfMRI_LANGUAGE_RL_Atlas.dtseries.nii**, 
+3. ** tfMRI_LANGUAGE_RL.nii.gz**, 
 4. **tfMRI_LANGUAGE_RL_Atlas_MSMAll.dtseries.nii**,  
 5. **tfMRI_LANGUAGE_RL_Atlas.dtseries.nii**  
 
-the Movement_AbsoluteRMS_mean.txt contains 12 variables. The first six variables(trans_x,y,z(mm) and rotation_x,y,z(deg) ) are the motion parameters estimates from a rigid-body transformation to [the SBRef image](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3720828/) acquired at the start of each fMRI scan. The second six variables are temporal derivatives of those motion parameters. If you did not famlilar with motion detection and correction for fMRI data, please read follow papers and more paper related to it (motion control is very important for fMRI research).
+the Movement_AbsoluteRMS_mean.txt contains 12 variables. The first six variables(trans_x,y,z(mm) and rotation_x,y,z(deg) ) are the motion parameters estimates from a rigid-body transformation to [the SBRef image](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3720828/) acquired at the start of each fMRI scan. The second six variables are temporal derivatives of those motion parameters. If you did not famlilar with motion detection and correction for fMRI data, please read follow papers and more paper related to this topic (motion control is very important for fMRI research, you can search more paper which wrote by Power, Theodore D. Satterthwaite and so on):  
+
+[Motion Artifact in Studies of FunctionalConnectivity: Characteristics and MitigationStrategies](https://onlinelibrary.wiley.com/doi/epdf/10.1002/hbm.23665)  
+
+[An improved framework for confound regression and filtering for control of motion artifact in the preprocessing of resting-state functional connectivity data](https://doi.org/10.1016/j.neuroimage.2012.08.052)  
+  
+the Movement_RelativeRMS.txt contains an estimate of frame-to-frame displacement for each run, which is RMS (root-mean squared) displacement during realignment using MCFLIRT, if you are familiar with **Power FD**, you will notice that that FD values are approximately twice as large as the “relative RMS” measure. For more sepcific information, please check above articles.  
+  
+
+the tfMRI_LANGUAGE_RL.nii.gz is the minimal preprocessed volume fmri data and both the tfMRI_LANGUAGE_RL_Atlas.dtseries.nii and tfMRI_LANGUAGE_RL_Atlas_MSMAll.dtseries.nii are grayordinate space fmri data, the difference between them can be found in such paper and website:  
+
+[MSM: A new flexible framework for Multimodal Surface Matching](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5991912/)
+
+[MSM: a cortical surfaces registration tool](https://fsl.fmrib.ox.ac.uk/fsl/fslwiki/MSM)
+
+those five files are necessary for future process. If you interested in the other files, please read follow website：  
+
+[HCP 1200-subjects-data-release](https://www.humanconnectome.org/study/hcp-young-adult/document/1200-subjects-data-release)
+
+Besides the fmri data, we also need to use the Structural MRI data for each subject. So, let's take a look on a structural MRI folder of example subject.  
+
+
+
+
  
