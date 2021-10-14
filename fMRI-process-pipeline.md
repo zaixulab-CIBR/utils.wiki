@@ -20,10 +20,12 @@ sh unzip_fie.sh
 ```
 for file in `cat language_file_sub.txt`
 do
-  unzip -d /HCP_unzip_data_dir ${file}
+  unzip -q -d /HCP_unzip_data_dir ${file}
   echo $file
 done 
 ```
 > you can write a for loop to unzip all modality file for each subjects or excute above script for each modality
+
+this unzip step will take a long time to do and you can use GNU Parallel to speed it or screen to make it excute silencely. 
 
 
