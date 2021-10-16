@@ -95,13 +95,19 @@ we should use the files in **MNINonLinear** folder, and the surf file including 
 
 [perform aCompCor on HCP data](https://mandymejia.com/2021/01/29/how-to-perform-compcor-on-hcp-fmri-data-in-r/)  
   
-we can use the wmparc.2.nii.gz file to extract the signal of Whiter matter and CSF for each subject , and save them in txt file for future process.
+we can use the wmparc.2.nii.gz file to extract the signal of Whiter matter and CSF for each subject , and save them in txt file for future process. I use fslmaths calculate the mask files of WM and CSF from wmparc.2.nii.gz based on labels from Dr. Eleftherios Garyfallidis and Dr. Matthew Glasser.   
+```
+fslmaths wmparc.2.nii.gz -thr 3000 -uthr 4035 -bin wm_mask_tmp1.nii.gz
+
+```
+
+
 
 Now, we have a sample understanding about HCP-style image and the structure of the storage of HCP datasets. Next, we will move on what is BIDS protocal and how to prepare files for post-denoise.
 
 # Step2: Convert the HCP style dataset into the BIDS structure
 
-Considering for the standard process of fMRI data, we use the fMRIPrep and XCP-ABCD tools to process the fMRI data of HCP. However, we need convert the HCP style dataset into the BIDS structure becasue of the input restriction of XCP-ABCD. That is the reason why we look through the HCP style datasets firstly. The BIDS standard structure aims to organise and describe neuroimaging data in a uniform way to simplify data sharing through the scientific community. Let's look at the BIDS structure first and next to convert the HCP Young Adult dataset into BIDS structure.If you want to learn BIDS, please check this website [bids-standard Tutorials](https://github.com/bids-standard/bids-starter-kit/wiki/Tutorials). Here, we just introduce some basic rules in BIDS and give some useful example.
+Considering for the standard process of fMRI data, we use the [fMRIPrep](https://fmriprep.org/en/stable/usage.html) and [XCP-ABCD](https://xcp-abcd.readthedocs.io/) tools to process the fMRI data of HCP. However, we need convert the HCP style dataset into the BIDS structure becasue of the input restriction of XCP-ABCD. That is the reason why we look through the HCP style datasets firstly. The BIDS standard structure aims to organise and describe neuroimaging data in a uniform way to simplify data sharing through the scientific community. Let's look at the BIDS structure first and next to convert the HCP Young Adult dataset into BIDS structure.If you want to learn BIDS, please check this website [bids-standard Tutorials](https://github.com/bids-standard/bids-starter-kit/wiki/Tutorials). Here, we just introduce some basic rules in BIDS and give some useful example.
 
 
 >  Overall， these are the three main types of files you'll find in a BIDS dataset:
@@ -177,26 +183,93 @@ Except the defination of the folder hierarchy, the name of each file should be n
 
 we need to noticed that the file name of func data should contains follow properties:
 
-_subjects: sub-*_
+_**subjects:** sub-*_
 
-_task: task-*_
+_**task:** task-*_
 
-_acquire(the phase encode direction): acq-*_
+_**acquire(the phase encode direction):** acq-*_
 
-_space: space-*_
+_**space:** space-*_
 
-_status: desc-preproc_
+_**status:** desc-preproc_
 
-_modality: bold.nii.gz_
+_**modality:** bold.nii.gz_
 
 >  those properties were concatenate by "_"
 
 the anat file name should contains follow properties:  
   
-_subjects: sub-*_  
+_**subjects:** sub-*_  
 
-_transinfo: from-*_to-*_  
+_**transinfo:** from-MNI152NLin2009cAsym_to-T1w_  
 
-_mode: image_  
+_**mode:** image_  
 
-_file type: xfm.h5_
+_**file type:** xfm.h5_  
+
+so ,we can see the structure of BIDS is quite different from the HCP dataset. We need to write a script to convert HCP dataset into BIDS. However, if we want use the XCP-ABCD to process the fMRI data directly, we will need to do some preparatory works but not just convert exist HCP dataset into BIDS. Besides the BIDS structure, we should have confounds file for regression step in XCP-ABCD. However, HCP only provide motion file, we need to calculate cerebrospinal fluid (CSF) and white matter (WM) signals from bold file for each subject. The thing has been mentioned in Step 1. Here, I use the wmparc.2.nii.gz file to extract the signal of Whiter matter and CSF for each subject.
+
+
+```
+clear;clc;
+% set the root path
+root_path = '/HCP_data_dir/Resting_State_fMR1_2_Preprocessed';
+code_path = '/HCP_data_dir/HCP_data/code/';
+% set mask 
+wm_mask = '/HCP_data_dir/code/WM_csf_mask/final_csf_10_mask.nii.gz';
+csf_mask = '/HCP_data_dir/code/WM_csf_mask/final_WM_10_mask.nii.gz';
+whole_brain = '/HCP_data_dir/code/WM_csf_mask/brainmask_fs.2.nii.gz';
+% set list 
+
+%fid = fopen([root_path,filesep,'code/data_name.txt'],'r');
+%data_name = textscan(fid,'%d%d');
+%fclose(fid)
+data_name = GetFiles(root_path);
+
+MyPar = parpool('local',8);
+parfor i = 1:length(data_name)
+    %get the LR and RL data
+    data_type = GetFiles([root_path,filesep,num2str(data_name{i}),filesep,'MNINonLinear/Results/']);
+    data_nii_LR = [root_path,filesep,num2str(data_name{i}),filesep,'MNINonLinear/Results/',data_type{1},filesep,data_type{1},'.nii.gz'];
+    data_nii_RL = [root_path,filesep,num2str(data_name{i}),filesep,'MNINonLinear/Results/',data_type{2},filesep,data_type{2},'.nii.gz'];
+    %get file dir
+    [path_LR,~,~] = fileparts(data_nii_LR);
+    [path_RL,~,~] = fileparts(data_nii_RL);
+    if exist(data_nii_LR,'file') && exist(data_nii_RL,'file')
+    % extract signal from wm_signal by using FSL: fslmeants
+        if exist([path_LR,filesep,'wm_mean_signal.txt'],'file') && exist([path_LR,filesep,'csf_mean_signal.txt'],'file')  && exist([path_LR,filesep,'whole_mean_signal.txt'],'file')
+            continue
+        else
+            cmd = ['fslmeants -i ',data_nii_LR,' -o ',path_LR,filesep,'wm_mean_signal.txt',' -m ', wm_mask];
+            system(cmd);
+            disp([num2str(data_name{i}),data_type{1},'WM already done']);
+            cmd = ['fslmeants -i ',data_nii_RL,' -o ',path_RL,filesep,'wm_mean_signal.txt',' -m ', wm_mask];
+            system(cmd);
+            disp([num2str(data_name{i}),data_type{2},'WM already done']);
+            % extract signal from csf_signal
+            cmd = ['fslmeants -i ',data_nii_LR,' -o ',path_LR,filesep,'csf_mean_signal.txt',' -m ', csf_mask];
+            system(cmd);
+            disp([num2str(data_name{i}),data_type{1},'csf already done']);
+            cmd = ['fslmeants -i ',data_nii_RL,' -o ',path_RL,filesep,'csf_mean_signal.txt',' -m ', csf_mask];
+            system(cmd);
+            disp([num2str(data_name{i}),data_type{2},'csf already done']);
+            % extract signal from whole_brain_signal
+            cmd = ['fslmeants -i ',data_nii_LR,' -o ',path_LR,filesep,'whole_mean_signal.txt',' -m ', whole_brain];
+            system(cmd);
+            disp([num2str(data_name{i}),data_type{1},'whole already done']);
+            cmd = ['fslmeants -i ',data_nii_RL,' -o ',path_RL,filesep,'whole_mean_signal.txt',' -m ', whole_brain];
+            system(cmd);
+            disp([num2str(data_name{i}),data_type{2},'whole already done']);
+        end
+    else
+        out_sub{i} = num2str(data_name{i});
+    end  
+end   
+out_sub(cellfun(@isempty,out_sub))=[];
+out_sub = cell2table(out_sub');
+writetable(out_sub,[code_path,'RSF2_out.txt'],'Delimiter',' ');
+delete(MyPar)
+```
+
+
+
