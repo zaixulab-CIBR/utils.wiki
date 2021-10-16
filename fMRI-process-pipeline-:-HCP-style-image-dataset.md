@@ -101,7 +101,7 @@ Now, we have a sample understanding about HCP-style image and the structure of t
 
 # Step2: Convert the HCP style dataset into the BIDS structure
 
-Considering for the standard process of fMRI data, we use the fMRIPrep and XCP-ABCD tools to process the fMRI data of HCP. However, we need convert the HCP style dataset into the BIDS structure becasue of the input restriction of XCP-ABCD. That is the reason why we look through the HCP style datasets firstly. The BIDS standard structure aims to organise and describe neuroimaging data in a uniform way to simplify data sharing through the scientific community. Let's look at the BIDS structure first and next to convert the HCP Young Adult dataset into BIDS structure.
+Considering for the standard process of fMRI data, we use the fMRIPrep and XCP-ABCD tools to process the fMRI data of HCP. However, we need convert the HCP style dataset into the BIDS structure becasue of the input restriction of XCP-ABCD. That is the reason why we look through the HCP style datasets firstly. The BIDS standard structure aims to organise and describe neuroimaging data in a uniform way to simplify data sharing through the scientific community. Let's look at the BIDS structure first and next to convert the HCP Young Adult dataset into BIDS structure.If you want to learn BIDS, please check this website [bids-standard Tutorials](https://github.com/bids-standard/bids-starter-kit/wiki/Tutorials). Here, we just introduce some basic rules in BIDS and give some useful example.
 
 
 >  Overall， these are the three main types of files you'll find in a BIDS dataset:
@@ -175,3 +175,28 @@ Except the defination of the folder hierarchy, the name of each file should be n
     └── sub-100206_task-REST1_acq-RL_space-MNI152NLin2009cAsym_desc-preproc_bold.nii.gz
 ```
 
+we need to noticed that the file name of func data should contains follow properties:
+
+_subjects: sub-*_
+
+_task: task-*_
+
+_acquire(the phase encode direction): acq-*_
+
+_space: space-*_
+
+_status: desc-preproc_
+
+_modality: bold.nii.gz_
+
+>  those properties were concatenate by "_"
+
+the anat file name should contains follow properties:  
+  
+_subjects: sub-*_  
+
+_transinfo: from-*_to-*_  
+
+_mode: image_  
+
+_file type: xfm.h5_
