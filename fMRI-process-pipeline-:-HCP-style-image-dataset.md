@@ -98,3 +98,6 @@ we should use the files in **MNINonLinear** folder, and the surf file including 
 we can use the wmparc.2.nii.gz file to extract the signal of Whiter matter and CSF for each subject , and save them in txt file for future process.
 
 Now, we have a sample understanding about HCP-style image and the structure of the storage of HCP datasets. Next, we will move on what is BIDS protocal and how to prepare files for post-denoise.
+
+# Step2: Convert the HCP style dataset into the BIDS structure
+
