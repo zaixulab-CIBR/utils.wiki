@@ -1,4 +1,4 @@
-# HCP style datasets
+# Step 1 : Familiar with HCP style datasets
 The Human Connectome Project (HCP) has tackled one of the great scientific challenges of the 21st century: mapping the human brain, aiming to connect its structure to function and behavior. The ‘HCP-style’ neuroimaging approach has being applied to a new generation of studies. Our lab has downloaded the Lifespan Young Adult HCP dataset and the Lifespan Human Connectome Project Aging dataset. 
 
 ## * HCP Young Adult dataset
