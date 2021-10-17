@@ -147,8 +147,13 @@ the `fmriprep` folder contains all `anat` and `func` files that you need, and th
 ![](https://github.com/zaixulab-CIBR/utils/blob/main/picture/func_fmriprep_output.png)  
 
 the output files contains ：  
-`-confounds_timeseries.tsv`, which used to regress nuisance out, what we need including `csf`, `whiter_matter`, `global_signal`, `trans_x`,  `trans_y`, `trans_z `, `rot_x`, `rot_y`, and `rot_z `.
+`*-confounds_timeseries.tsv`, which used to regress nuisance out, what we need including `csf`, `whiter_matter`, `global_signal`, `trans_x`,  `trans_y`, `trans_z `, `rot_x`, `rot_y`, and `rot_z `.  
 
+`*fsLR_den-91k_bold.dtseries.nii`, which is the CIFTI file of fmri data, it has been projected into the fs_LR space.  
+
+`*_desc-preproc_bold.nii.gz`, which is the volume fMRI data, the space of this data is defined by `space` parameter.  
+
+explaination of other files can be found in [Outputs of fMRIPrep](https://fmriprep.org/en/stable/outputs.html).  
 
 
 # XCP-ABCD and denoise steps on rest fMRI 
