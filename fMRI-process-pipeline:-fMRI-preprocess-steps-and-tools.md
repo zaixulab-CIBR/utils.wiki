@@ -158,3 +158,37 @@ explaination of other files can be found in [Outputs of fMRIPrep](https://fmripr
 
 # XCP-ABCD and denoise steps on rest fMRI 
 
+After you preprocessed the rest state fMRI data by fMRIprep, you need to do some post-denoise step on your data. However, there is no unified steps on how to denoise rs-fMRI data. There are many papers discuss this topic, we choose this paper [Mitigating head motion artifact in functional connectivity MRI](https://www.nature.com/articles/s41596-018-0065-y) as refenrece to do post-denoise. And XCP-ABCD is developed by the lab of the author.  
+
+XCP-ABCD is easy to use because of the docker container. And the usage is similar to fMRIprep, let's see a script to understand how it goes.  
+
+```
+#!/bin/bash
+#SBATCH --nodes=1 # OpenMP requires a single node
+#SBATCH -p lab_fat
+#SBATCH --ntasks=1 # Run a single serial task
+#SBATCH --cpus-per-task=20
+#SBATCH --mem-per-cpu=8gb
+#SBATCH --time=80:00:00 # Time limit hh:mm:ss
+##### END OF JOB DEFINITION  #####
+module load singularity_xcp_abcd/0.0.4
+
+singularity run -B /fmri_prep_out_dir/:/fmriprep \
+ -B /xcp_output_dir/:/out \
+ -B /home/.cache:/home/xcp_abcd/.cache \
+ -B /xcp_tmp_work_dir/:/work \
+ $IMG /fmriprep /out participant -w /work --participant_label $1 -p 36P --cifti --despike --lower-bpf 0.01 --upper-bpf 0.08 --smoothing 6
+```
+
+you need to notice that you should run the xcp_abcd on your account to download some template file on your `home/.cache` folder and then run it by sbatch.  
+`$1` would accept the first parameter as the sub-label  
+
+`-p 36` means nuissance parameters to be selected by 36P see [Ciric etal 2007](https://www.sciencedirect.com/science/article/pii/S1053811917302288)  
+
+`--cifti` means that you will process dtseries.nii  
+
+`--despike` mean that the rs-fMRI data would be despiked by using AFNI 3d-spike  
+
+`--lower-bpf` and `--upper-bpf` set the lower cut-off frequency (Hz) and upper cut-off frequency (Hz) for the butterworth bandpass filter  
+
+`--smoothing` mean that you would smooth the postprocessed output by 6 (fwhm)
