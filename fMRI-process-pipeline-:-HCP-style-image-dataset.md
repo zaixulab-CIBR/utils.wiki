@@ -97,11 +97,74 @@ we should use the files in **MNINonLinear** folder, and the surf file including 
   
 we can use the wmparc.2.nii.gz file to extract the signal of Whiter matter and CSF for each subject , and save them in txt file for future process. I use fslmaths calculate the mask files of WM and CSF from wmparc.2.nii.gz based on labels from Dr. Eleftherios Garyfallidis and Dr. Matthew Glasser.   
 ```
+#wm mask
 fslmaths wmparc.2.nii.gz -thr 3000 -uthr 4035 -bin wm_mask_tmp1.nii.gz
-
+fslmaths wmparc.2.nii.gz -thr 5001 -uthr 5002-bin wm_mask_tmp2.nii.gz
+fslmaths wm_mask_tmp1.nii.gz -add  wm_mask_tmp2.nii.gz -bin wm_mask.nii.gz
+#csf mask
+fslmaths wmparc.2.nii.gz -thr 4 -uthr 5 -bin csf_mask_tmp1.nii.gz
+fslmaths wmparc.2.nii.gz -thr 14 -uthr 15 -bin csf_mask_tmp2.nii.gz
+fslmaths wmparc.2.nii.gz -thr 24 -uthr 24 -bin csf_mask_tmp3.nii.gz
+fslmaths wmparc.2.nii.gz -thr 31 -uthr 31 -bin csf_mask_tmp4.nii.gz
+fslmaths wmparc.2.nii.gz -thr 43 -uthr 44 -bin csf_mask_tmp5.nii.gz
+fslmaths wmparc.2.nii.gz -thr 63 -uthr 63 -bin csf_mask_tmp6.nii.gz
+fslmaths wmparc.2.nii.gz -thr 250 -uthr 255-bin csf_mask_tmp7.nii.gz
+fslmaths csf_mask_tmp1.nii.gz -add csf_mask_tmp2.nii.gz \
+ -add csf_mask_tmp3.nii.gz \
+ -add csf_mask_tmp4.nii.gz \
+ -add csf_mask_tmp5.nii.gz \
+ -add csf_mask_tmp6.nii.gz \
+ -add csf_mask_tmp7.nii.gz \
+ csf_mask.nii.gz
 ```
+the WM mask looks like below:  
 
+![](https://github.com/zaixulab-CIBR/utils/blob/main/picture/WM_mask.png)
 
+the  CSF mask looks like below:  
+
+![](https://github.com/zaixulab-CIBR/utils/blob/main/picture/csf_mask.png)
+
+however, Due to the motion and partial volume effects, some BOLD signal from grey matter may leak into voxels labeled as WM or CSF. So we need to remove boundary voxels to be more confident that the region contains only noise information. This step was descibed in [Mitigating head motion artifact in functional connectivity MRI](https://www.nature.com/articles/s41596-018-0065-y), which is the step 16: Compute eroded WM and CSF masks.we use the [XCP Engine](https://xcpengine.readthedocs.io/) to make it, you need to setup the environment for [xcpEngine](https://github.com/PennLINC/xcpEngine) by source code.  We can use follow scripts to calculate the eroded WM and CSF masks:  
+
+> WM mask
+```
+#!/usr/bin/env bash
+source ${XCPEDIR}/core/constants # you need to setup the xcp_engine tool
+source ${XCPEDIR}/core/functions/library.sh
+####################
+minret=90 # masks be eroded to retain 5% of their original size, so as to minimize partial volume effects
+image=/HCP_ALL_family_process/code/WM_csf_mask/wm_mask.nii.gz
+out=/HCP_ALL_family_process/code/code/WM_csf_mask/
+intermediate=/HCP_ALL_family_process/code/WM_csf_mask/
+fslmaths ${image} -bin  ${intermediate}-bin.nii.gz
+image=${intermediate}-bin.nii.gz
+exec_xcp layerLabels -l ${image} -i ${intermediate} -o ${intermediate}-onion.nii.gz
+llim=$(arithmetic 200-${minret})
+exec_fsl fslmaths ${intermediate}-onion.nii.gz -thr ${llim} -uthr 200 ${out}/final_WM_10_mask
+
+```  
+> the final_WM_10_mask looks like below:  
+![](https://github.com/zaixulab-CIBR/utils/blob/main/picture/final_wm_mask.png)
+
+> CSF mask  
+```
+#!/usr/bin/env bash
+source ${XCPEDIR}/core/constants # you need to setup the xcp_engine tool
+source ${XCPEDIR}/core/functions/library.sh
+####################
+minret=90
+image=/HCP_ALL_family_process/code/WM_csf_mask/csf_mask.nii.gz
+out=/HCP_ALL_family_process/code/WM_csf_mask/
+intermediate=/HCP_ALL_family_process/code/WM_csf_mask/
+fslmaths ${image} -bin  ${intermediate}-bin.nii.gz
+image=${intermediate}-bin.nii.gz
+exec_xcp layerLabels -l ${image} -i ${intermediate} -o ${intermediate}-onion.nii.gz
+llim=$(arithmetic 200-${minret})
+exec_fsl fslmaths ${intermediate}-onion.nii.gz -thr ${llim} -uthr 200 ${out}/final_csf_10_mask
+```
+> the final_csf_10_mask looks like below:  
+![](https://github.com/zaixulab-CIBR/utils/blob/main/picture/csf_final_mask.png)
 
 Now, we have a sample understanding about HCP-style image and the structure of the storage of HCP datasets. Next, we will move on what is BIDS protocal and how to prepare files for post-denoise.
 
@@ -207,7 +270,7 @@ _**mode:** image_
 
 _**file type:** xfm.h5_  
 
-so ,we can see the structure of BIDS is quite different from the HCP dataset. We need to write a script to convert HCP dataset into BIDS. However, if we want use the XCP-ABCD to process the fMRI data directly, we will need to do some preparatory works but not just convert exist HCP dataset into BIDS. Besides the BIDS structure, we should have confounds file for regression step in XCP-ABCD. However, HCP only provide motion file, we need to calculate cerebrospinal fluid (CSF) and white matter (WM) signals from bold file for each subject. The thing has been mentioned in Step 1. Here, I use the wmparc.2.nii.gz file to extract the signal of Whiter matter and CSF for each subject.
+so ,we can see the structure of BIDS is quite different from the HCP dataset. We need to write a script to convert HCP dataset into BIDS. However, if we want use the XCP-ABCD to process the fMRI data directly, we will need to do some preparatory works but not just convert exist HCP dataset into BIDS. Besides the BIDS structure, we should have confounds file for regression step in XCP-ABCD. However, HCP only provide motion file, we need to calculate cerebrospinal fluid (CSF) ,white matter (WM) and Global signals from bold file for each subject. The thing has been mentioned in Step 1. Here, I use the wmparc.2.nii.gz file to extract the signal of Whiter matter , Global and CSF for each subject.  
 
 
 ```
@@ -270,6 +333,197 @@ out_sub = cell2table(out_sub');
 writetable(out_sub,[code_path,'RSF2_out.txt'],'Delimiter',' ');
 delete(MyPar)
 ```
+
+After we got the WM, CSF and Global signal from rs-fMRI data for each subject, we need to make the *-confounds_timeseries.tsv, which is used to regress nuisance out. To make the tsv data tidy and clean, I wrote a script using R (if you don't familiar with R, you can move to HCPD-process pipeline, I use python write all code which repeat all code in this project), the script as follow:  
+```
+#set root path
+setwd('/HCP_data_dir/Resting_State_fMR1_2_Preprocessed')   
+root_path <- getwd()
+# get the sub name
+data_name <- dir()
+file_not_tsv <- vector()
+
+#a function to convert the degree to radians  
+deg2rad <- function(deg) {(deg * pi) / (180)}
+#get movement txt and WM\CSF\GSR txt
+for (sub in 1:length(data_name)) {
+  file_path <- file.path(root_path,data_name[sub],'MNINonLinear/Results')
+  file_name <- dir(file_path)
+  file_error <- sub - 1 
+  for (type in 1:2) {
+    # get the motion data and tissue signal
+    motion_file <- file.path(file_path,file_name[type],'Movement_Regressors.txt')
+    csf_file <- file.path(file_path,file_name[type],'csf_mean_signal.txt')
+    wm_file <- file.path(file_path,file_name[type],'wm_mean_signal.txt')
+    whole_file <- file.path(file_path,file_name[type],'whole_mean_signal.txt')
+    rmsd_file <- file.path(file_path,file_name[type],'Movement_RelativeRMS.txt')
+    # create the confound_data.frame
+    confound <- data.frame(global_signal=numeric(0),
+                           csf=numeric(0),
+                           white_matter=numeric(0),
+                           trans_x=numeric(0),
+                           trans_y=numeric(0),
+                           trans_z=numeric(0), 
+                           rot_x=numeric(0),
+                           rot_y=numeric(0),
+                           rot_z=numeric(0),
+                           rmsd=numeric(0))
+    if(file.exists(csf_file) & file.exists(whole_file) & file.exists(wm_file)){
+      motion_txt <- read.table(motion_file,header = FALSE)
+      csf_txt <- read.table(csf_file,header = FALSE)
+      wm_txt <- read.table(wm_file,header = FALSE)
+      whole_txt <- read.table(whole_file,header = FALSE)
+      rmsd_txt <- read.table(rmsd_file,header = FALSE )
+      # create the confound file
+      data_len <- nrow(motion_txt)
+      confound[1:data_len,1] <- whole_txt
+      confound[1:data_len,2] <- csf_txt
+      confound[1:data_len,3] <- wm_txt
+      confound[1:data_len,4:9] <- motion_txt[,1:6]
+      confound[1:data_len,10] <- rmsd_txt
+      confound[,7] <- deg2rad(confound[,7])
+      confound[,8] <- deg2rad(confound[,8])
+      confound[,9] <- deg2rad(confound[,9])
+      # save data for each participant
+      name_data <- strsplit(file_name[type],'_')
+      name_data <- as.vector(name_data[[1]])
+      tsv_name <- paste(paste('sub',data_name[sub],sep = "-"),
+                        paste('ses','func',sep='-'),
+                        paste('task',paste(name_data[1:length(name_data)],collapse = "-"),sep="-"),
+                        'desc-confounds_timeseries.tsv',sep = '_')
+      tsv_path <- file.path(file_path,file_name[type],tsv_name)
+      write.table(confound, file = tsv_path, row.names=FALSE, sep="\t")
+    }else{
+      file_not_tsv[file_error] <- data_name[sub]
+      print(paste(data_name[sub],'has not done',sep="-"))
+    }
+    rm(confound)
+  }
+}
+file_not_tsv <- as.matrix(unique(na.omit(file_not_tsv)))
+```
+and now, we have all data to make the BIDS data for xcp_abcd post process, we can use matlab to convert those files into BIDS. You need to module `jo` tool first, because we need to make some `.json` file:  
+
+```
+clear;clc;
+% set path
+addpath(genpath('/HCP_project/code')); 
+root_path = '/HCP_data_dir/';
+
+anat_file_fake = ['/MSC_data_dir/deratives/fmriprep/sub-MSC01/anat/' ...
+'sub-MSC01_from-MNI152NLin6Asym_to-T1w_mode-image_xfm.h5']; %the HCP did not offer the transform file, however, this would be not used in post-process,so %make a fake file here to avoid bug from xcp_abcd. 
+
+data_type = {'Resting_State_fMR1_2_Preprocessed';};
+MyPar = parpool('local',16);
+
+parfor i = 1:length(data_type)
+   %set the orginal data path 
+    orginal_data_path = [root_path,filesep,data_type{i}];
+   %get the name of sublist
+    sub_list = GetFiles(orginal_data_path);
+   %get the name of LR and RL 
+    for nsub = 1:length(sub_list)
+       file_path = [orginal_data_path,filesep,sub_list{nsub},filesep,'MNINonLinear/Results',filesep];
+       data_Direct = GetFiles(file_path);
+       %get the nii \ cii data and tsv data
+       for data_d = 1:2
+        nii_data = fullfile([file_path,data_Direct{data_d},filesep,data_Direct{data_d},'.nii.gz']);    
+        cii_data = fullfile([file_path,data_Direct{data_d},filesep,data_Direct{data_d},'_Atlas.dtseries.nii']);
+        
+        tsv_data = dir([file_path,data_Direct{data_d},filesep,'*.tsv']);
+        tsv_data = fullfile([file_path,data_Direct{data_d},filesep,tsv_data.name]);
+        
+            if exist(nii_data,'file') && exist(cii_data,'file') && exist(tsv_data,'file')
+                
+                fmriprep_path = [root_path,filesep,'fmriprep_rest2/sub-',sub_list{nsub},...
+                                  filesep,'func',filesep];
+                ant_path = [root_path,filesep,'fmriprep_rest2/sub-',sub_list{nsub},...
+                                  filesep,'anat',filesep];             
+                if ~exist(fmriprep_path,'dir')
+                    mkdir(fmriprep_path)
+                    mkdir(ant_path)
+                end
+                    tmp = regexp(data_Direct{data_d},'_','split');
+                    
+                    nii_name = ['sub-',sub_list{nsub},'_task-',...
+                                tmp{2},'_acq-',tmp{3},'_space-MNI152NLin2009cAsym_desc-preproc_bold'];
+                            
+                    cii_name = ['sub-',sub_list{nsub},'_task-',...
+                                tmp{2},'_acq-',tmp{3},'_space-fsLR_den-91k_bold'];
+                            
+                    tsv_name = ['sub-',sub_list{nsub},'_task-',...
+                                tmp{2},'_acq-',tmp{3},'_desc-confounds_timeseries'];
+                            
+                    mni2t1 =['sub-',sub_list{nsub},'_from-MNI152NLin2009cAsym_to-T1w_mode-image_xfm.h5'];
+                    
+                    t12mni =['sub-',sub_list{nsub},'_from-T1w_to-MNI152NLin2009cAsym_mode-image_xfm.h5'];
+
+                    
+                    nii_cmd = ['jo -p RepetitionTime=0.72 SkullStripped=false '...
+                               'TaskName=',tmp{2},' > ',fmriprep_path,...
+                               nii_name,'.json'];
+                    system(nii_cmd);
+                    
+                    c_json = ['jo -p RepetitionTime=0.72 SkullStripped=false '...
+                               'TaskName=',tmp{2},' > ',fmriprep_path,...
+                               cii_name,'.json'];
+                    system(c_json);
+                    cii_cmd = ['jo -p RepetitionTime=0.72 ',...
+                                'grayordinates=91k ',...
+                                'space="HCP grayordinates" ',...
+                                'surface=fsLR ',...
+                                'surface_density=32k ',...
+                                'volume=MNI152NLin6Asym ',...
+                                'TaskName=',tmp{2},' > ',fmriprep_path,...
+                               cii_name,'.dtseries.json'];
+                    system(cii_cmd);
+                    tsv_cmd = ['jo -p LR="1 2 3"'...
+                               ,' > ',fmriprep_path,...
+                               tsv_name,'.json'];
+                    system(tsv_cmd);
+
+                    copyfile(nii_data,[fmriprep_path,nii_name,'.nii.gz']);
+                    copyfile(cii_data,[fmriprep_path,cii_name,'.dtseries.nii']);
+                    copyfile(tsv_data,[fmriprep_path,tsv_name,'.tsv']);
+                    copyfile(anat_file_fake,[ant_path,mni2t1]);
+                    copyfile(anat_file_fake,[ant_path,t12mni]);
+                    
+                    
+                    disp(['sub',sub_list{nsub},'already done'])
+            else
+                disp([nii_data,'does not exist'])
+                %out_sub{nsub} = sub_list{nsub};                
+            end
+       end  
+    end
+end
+delete(MyPar)
+```
+the output would look like below picture:  
+
+![](https://github.com/zaixulab-CIBR/utils/blob/main/picture/HCP_BIDS.png)  
+
+Now, we can use xcp_abcd to post process rs-fMRI data of HCP_ALL_Family dataset：  
+```
+#!/bin/bash
+#SBATCH --nodes=1 # OpenMP requires a single node
+#SBATCH -p q_cn
+#SBATCH --ntasks=1 # Run a single serial task
+#SBATCH --cpus-per-task=5
+#SBATCH --mem-per-cpu=8gb
+#SBATCH --time=80:00:00 # Time limit hh:mm:ss
+#SBATCH --mail-user xxx@.com #send the status of this job 
+##### END OF JOB DEFINITION  #####
+module load xcp_abcd/228
+
+singularity exec -B /HCP_data_dir/HCP_data/fmriprep_rest1_NMSM/:/fmriprep\
+ -B /HCP_data_dir/rest1/:/out\
+ -B /home/.cache:/home/xcp_abcd/.cache\
+ -B /HCP_data_dir/rest1/:/work\
+ $IMG xcp_abcd /fmriprep /out participant\
+ -w /work --participant_label $1 --cifti -p 36P --despike --lower-bpf 0.01 --upper-bpf 0.08 --smoothing 6
+```
+
 
 
 
