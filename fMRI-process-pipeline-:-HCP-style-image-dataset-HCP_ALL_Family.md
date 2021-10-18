@@ -502,6 +502,7 @@ delete(MyPar)
 the output would look like below picture:  
 
 ![](https://github.com/zaixulab-CIBR/utils/blob/main/picture/HCP_BIDS.png)  
+# Step 3, Post process the HCP_ALL_Family
 
 Now, we can use xcp_abcd to post process rs-fMRI data of HCP_ALL_Family dataset：  
 ```
