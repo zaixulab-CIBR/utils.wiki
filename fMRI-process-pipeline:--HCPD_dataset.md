@@ -131,4 +131,45 @@ for num_row in np.arange(0,all_file_df.shape[0]):
         no_nii_sub.append(all_file_df.loc[num_row,['subname']].values[0] + '_'+ all_file_df.loc[num_row,['runs']].values[0])
     print(subname +'has already done')
 ```
-
+When we have those nuisance parameters for physiological noise,  we can use such function to get the '*confounds_timeseries.tsv' for XCP-ABCD post denosing process:
+```
+def get_confound_tsv(motion_file,csf_file,wm_file,whole_file,rmsd_file):
+    reg=motion_file
+    reg=reg.iloc[:,0:6]
+    reg.columns=['trans_x','trans_y','trans_z','rot_x','rot_y','rot_z']
+    # convert rotx to degree 
+    reg['rot_x']=reg['rot_x']*np.pi/180 # the unit of orignal rot value is degree, so we need to convert is into mm 
+    reg['rot_y']=reg['rot_y']*np.pi/180
+    reg['rot_z']=reg['rot_z']*np.pi/180
+    reg_brian=pd.DataFrame({'global_signal':whole_file,'white_matter':wm_file,'csf':csf_file,'rmsd':rmsd_file })
+    regressors =  pd.concat([reg, reg_brian], axis=1)
+    return regressors
+```
+based on this function, we can calculate the '*confounds_timeseries.tsv' for each subject by follow commands:
+```
+len_sub = []
+task_sub = []
+for num_row in np.arange(0,all_file_df.shape[0]):
+    file_path = os.path.join(data_unpre,all_file_df.loc[num_row,['subname']].values[0],'MNINonLinear/Results',
+                                 all_file_df.loc[num_row,['runs']].values[0])
+    if os.path.exists(os.path.join(file_path,'Movement_Regressors.txt'))==True:
+        motion_file = pd.read_csv(os.path.join(file_path,'Movement_Regressors.txt'),header=None,delimiter=r"\s+")
+        csf_file = np.loadtxt(os.path.join(file_path,'csf_mean_signal.txt'))
+        wm_file = np.loadtxt(os.path.join(file_path,'wm_mean_signal.txt'))
+        whole_file = np.loadtxt(os.path.join(file_path,'whole_mean_signal.txt'))
+        rmsd_file = np.loadtxt(os.path.join(file_path,'Movement_AbsoluteRMS.txt'))
+        if len(csf_file) == len(wm_file) == len(whole_file) ==len(rmsd_file):
+            subname = all_file_df.loc[num_row,['subname']].values[0][0:10]
+            run = all_file_df.loc[num_row,['runs']].values[0]
+            regressors_table = get_confound_tsv(motion_file,csf_file,wm_file,whole_file,rmsd_file)
+            file_name = file_path +'/sub-'+subname + '_task-'+run[6:11]+'_acq-'+ run[12:]+'_desc-confounds_timeseries.tsv'
+            if os.path.exists(file_name)==False:
+                regressors_table.to_csv(file_name,index=False,sep= '\t')
+        else:
+            len_sub.append(subname)
+            task_sub.append(runs)
+            print(task_path+direct+'length not equal')
+    print(subname+' has done')
+lack_file = {'subject':len_sub,'task':task_sub}
+lack_file_table = pd.DataFrame(lack_file)
+```
