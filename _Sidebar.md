@@ -12,4 +12,9 @@
 * [fMRI-process-pipeline: HCP style image dataset-HCP_ALL_Family](https://github.com/zaixulab-CIBR/utils/wiki/fMRI-process-pipeline-:-HCP-style-image-dataset-HCP_ALL_Family)  
    1. [Step1: HCP Young Adult dataset](https://github.com/zaixulab-CIBR/utils/wiki/fMRI-process-pipeline-:-HCP-style-image-dataset-HCP_ALL_Family#-hcp-young-adult-dataset)  
    2. [Step2: Convert the HCP style dataset into the BIDS structure](https://github.com/zaixulab-CIBR/utils/wiki/fMRI-process-pipeline-:-HCP-style-image-dataset-HCP_ALL_Family#step2-convert-the-hcp-style-dataset-into-the-bids-structure)  
-   3. [Step 3: Post process the HCP_ALL_Family](https://github.com/zaixulab-CIBR/utils/wiki/fMRI-process-pipeline-:-HCP-style-image-dataset-HCP_ALL_Family#step-3-post-process-the-hcp_all_family)
+   3. [Step 3: Post process the HCP_ALL_Family](https://github.com/zaixulab-CIBR/utils/wiki/fMRI-process-pipeline-:-HCP-style-image-dataset-HCP_ALL_Family#step-3-post-process-the-hcp_all_family)  
+  
+  
+* [fMRI process pipeline: HCPD_dataset](https://github.com/zaixulab-CIBR/utils/wiki/fMRI-process-pipeline:--HCPD_dataset)  
+   1. [Step1: HCPD data structure](https://github.com/zaixulab-CIBR/utils/wiki/fMRI-process-pipeline:--HCPD_dataset#step1-hcpd-data-structure)  
+   2. [Step2: Convert HCPD data into BIDS](https://github.com/zaixulab-CIBR/utils/wiki/fMRI-process-pipeline:--HCPD_dataset#step2-convert-hcpd-data-into-bids)  
