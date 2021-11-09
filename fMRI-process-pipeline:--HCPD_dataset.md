@@ -220,5 +220,32 @@ for (num_row,j) in zip(np.arange(0,all_file_df.shape[0]),trange(all_file_df.shap
         tsv_cmd = 'jo -p LR="1 2 3"' + ' > '+fmriprep_path +'/'+tsv_name+'.json'
         os.system(tsv_cmd)
 ```
-you need to notice the `**anat_file_fake **` just a fake file which dose not use in post-process, it is required by xcp-abcd for check step.
-
+you need to notice the `**anat_file_fake **` just a fake file which dose not use in post-process, it is required by xcp-abcd for checking. 
+Finally, we can use XCP-ABCD to process HCPD dataset:
+```
+slurm = '/HCPD/code/post_process.slurm'
+target_path_or = '/HCPD/processing/fmriprep/'
+output = '/HCPD/processing/out'
+workdir = '/HCPD/processing/work'
+sublist = os.listdir(target_path_or)[0:1]
+for (subname,j) in zip(sublist,trange(len(sublist))):
+    target_path = target_path_or
+    fmriprep_path = os.path.join(target_path, subname)
+    slurm_txt = ('#!/bin/bash'+'\n'+'#SBATCH --nodes=1'+'\n'+'#SBATCH -p lab_fat'+'\n'+
+                            '#SBATCH --cpus-per-task=20'+'\n'+'#SBATCH -e '+subname +'.error'+'\n'+
+                             '#SBATCH -o '+subname +'.out''\n'+'module load singularity')
+    first_part_command = ('singularity run --cleanenv -B '+ fmriprep_path +':/fmriprep/'+subname+
+            ' -B '+ output + ':/out'+
+            ' -B /home/.cache:/home/xcp_abcd/.cache'+
+            ' -B '+workdir+':/work')
+    second_part_command = (' /app/xcp_abcd.sif /fmriprep /out participant -w /work --participant_label '+
+                           subname + ' --cifti -p 36P --despike --lower-bpf 0.01 --upper-bpf 0.08 --smoothing 6 --verbose --resource-monitor')
+    real_comand = first_part_command + second_part_command
+    with open(slurm,"w") as file:
+        file.write(slurm_txt+"\n"+real_comand +"\n")
+    output_sub = os.path.join(output,'xcp_abcd','sub-'+subname,'func')
+    if os.path.exists(output_sub)==False:
+        #shutil.rmtree(os.path.join(output,'xcp_abcd','sub-'+subname))
+        #shutil.rmtree(os.path.join(workdir,'xcpabcd_wf','single_bold_'+subname+'_wf'))
+        !sbatch /HCPD/code/post_process.slurm
+```
