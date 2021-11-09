@@ -97,4 +97,38 @@ for (num_row,j) in zip(np.arange(0,all_file_df.shape[0]),trange(all_file_df.shap
         all_file_df.loc[num_row,['rms_above_02_valid']] = valid_ab_25
 ```
 
-The rules of motion control based on those two papers, [Dynamic expression of brain functional systems disclosed by fine-scale analysis of edge time series](https://direct.mit.edu/netn/article/5/2/405/97538) and  [Edge-centric functional network representations of human cerebral cortex reveal overlapping system-level architecture](https://www.nature.com/articles/s41593-020-00719-y). Those paper are high impact papers and also accepted by experts in neuro-image field.
+The rules of motion control based on those two papers, [Dynamic expression of brain functional systems disclosed by fine-scale analysis of edge time series](https://direct.mit.edu/netn/article/5/2/405/97538) and  [Edge-centric functional network representations of human cerebral cortex reveal overlapping system-level architecture](https://www.nature.com/articles/s41593-020-00719-y). Those paper are high impact papers and the quality control are also accepted by experts in neuro-image field.  
+
+Next, we will move on caculating the 'wm_mean_signal.txt','whole_mean_signal' and the 'csf_mean_signal' for each subject. Those mask files used in here was calculated in [fMRI process pipeline : HCP style image dataset HCP_ALL_Family](https://github.com/zaixulab-CIBR/utils/wiki/fMRI-process-pipeline-:-HCP-style-image-dataset-HCP_ALL_Family).
+
+```
+slurm = '/HCPD/code/post_process.slurm'
+wm_mask = '/HCPD/code/WM_csf_mask/final_csf_10_mask.nii.gz'
+csf_mask = '/HCPD/WM_csf_mask/final_WM_10_mask.nii.gz'
+whole_brain = '/HCPD/WM_csf_mask/brainmask_fs.2.nii.gz'
+no_nii_sub = []
+for num_row in np.arange(0,all_file_df.shape[0]):
+    nii_file = all_file_df.loc[num_row,['nii_file']].values[0]
+    nii_path = os.path.join(data_unpre,all_file_df.loc[num_row,['subname']].values[0],'MNINonLinear/Results',
+                                 all_file_df.loc[num_row,['runs']].values[0])
+    subname = all_file_df.loc[num_row,['subname']].values[0]
+    runs = all_file_df.loc[num_row,['runs']].values[0]
+    slurm_txt = ('#!/bin/bash'+'\n'+'#SBATCH --nodes=1'+'\n'+'#SBATCH -p lab_fat'+'\n'+
+                            '#SBATCH --cpus-per-task=1'+'\n'+'#SBATCH -e '+subname + runs+'.error'+'\n'+
+                             '#SBATCH -o '+subname+ runs +'.out'+'\n'+'module load fsl')
+    if all_file_df.loc[num_row,['nii_exists']].values==True:
+        if os.path.exists(nii_path  + '/wm_mean_signal.txt') & os.path.exists(nii_path  + '/csf_mean_signal.txt') & os.path.exists(nii_path  + '/whole_mean_signal.txt'):
+            continue
+        #calculate the mean signal of nii file for wm csf and whole brain
+        else:           
+            cmd1 = 'fslmeants -i '+ nii_file +' -o '+ nii_path  + '/wm_mean_signal.txt'+' -m '+ wm_mask
+            cmd2 = 'fslmeants -i '+ nii_file +' -o '+ nii_path  + '/csf_mean_signal.txt'+' -m '+ csf_mask
+            cmd3 = 'fslmeants -i '+ nii_file +' -o '+ nii_path  + '/whole_mean_signal.txt'+' -m '+ whole_brain            
+            with open(slurm,"w") as file:
+                    file.write(slurm_txt+"\n"+cmd1 +"\n" +cmd2+"\n"+cmd3+"\n")
+            !sbatch /GPFS/cuizaixu_lab_permanent/Public_Data/HCPD/code/post_process.slurm
+    else:
+        no_nii_sub.append(all_file_df.loc[num_row,['subname']].values[0] + '_'+ all_file_df.loc[num_row,['runs']].values[0])
+    print(subname +'has already done')
+```
+
