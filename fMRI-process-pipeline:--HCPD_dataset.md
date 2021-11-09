@@ -145,7 +145,8 @@ def get_confound_tsv(motion_file,csf_file,wm_file,whole_file,rmsd_file):
     regressors =  pd.concat([reg, reg_brian], axis=1)
     return regressors
 ```
-based on this function, we can calculate the '*confounds_timeseries.tsv' for each subject by follow commands:
+based on this function, we can calculate the '*confounds_timeseries.tsv' for each subject by follow commands:  
+
 ```
 len_sub = []
 task_sub = []
@@ -172,4 +173,52 @@ for num_row in np.arange(0,all_file_df.shape[0]):
     print(subname+' has done')
 lack_file = {'subject':len_sub,'task':task_sub}
 lack_file_table = pd.DataFrame(lack_file)
+```  
+  
+Now, we have already get the '*confounds_timeseries.tsv', we can move on to convert the nii file and cii file into BIDS style. I use below script to do it:
 ```
+anat_file_fake = '/deratives/fmriprep/sub-MSC01/anat/sub-MSC01_from-MNI152NLin6Asym_to-T1w_mode-image_xfm.h5'
+target_path_or = '/HCPD/processing/fmriprep/'
+for (num_row,j) in zip(np.arange(0,all_file_df.shape[0]),trange(all_file_df.shape[0])):
+    file_path = os.path.join(data_unpre,all_file_df.loc[num_row,['subname']].values[0],'MNINonLinear/Results',
+                                 all_file_df.loc[num_row,['runs']].values[0])
+    subname = all_file_df.loc[num_row,['subname']].values[0][0:10]
+    run = all_file_df.loc[num_row,['runs']].values[0]
+    task_path = os.path.join(data_unpre,all_file_df.loc[num_row,['subname']].values[0],'MNINonLinear/Results',
+                                 all_file_df.loc[num_row,['runs']].values[0])
+    target_path = target_path_or
+    #get files that we need
+    cii_file = all_file_df.loc[num_row,['cii_file']].values[0]
+    nii_file = all_file_df.loc[num_row,['nii_file']].values[0]
+    motion_regress = file_path +'/sub-'+subname + '_task-'+run[6:11]+'_acq-'+ run[12:]+'_desc-confounds_timeseries.tsv'
+    if os.path.exists(cii_file) & os.path.exists(nii_file) & os.path.exists(motion_regress):
+        #set new names for fmriprep
+        nii_name = 'sub-'+subname+'_task-'+run[6:11]+'_acq-'+run[12:]+'_space-MNI152NLin2009cAsym_desc-preproc_bold'
+        cii_name = 'sub-'+subname+'_task-'+run[6:11]+'_acq-'+run[12:]+'_space-fsLR_den-91k_bold'
+        tsv_name = 'sub-'+subname+'_task-'+run[6:11]+'_acq-'+run[12:]+'_desc-confounds_timeseries'
+        mni2t1 = 'sub-'+subname+'_from-MNI152NLin2009cAsym_to-T1w_mode-image_xfm.h5'
+        t12mni = 'sub-'+subname+'_from-T1w_to-MNI152NLin2009cAsym_mode-image_xfm.h5'
+        #create the fmriprep file path
+        fmriprep_path = os.path.join(target_path,'sub-'+ subname,'func')
+        ant_path = os.path.join(target_path,'sub-'+ subname,'anat')            
+        if os.path.exists(fmriprep_path)== False:
+            os.makedirs(fmriprep_path)
+            os.makedirs(ant_path)
+        shutil.copyfile(nii_file,fmriprep_path+'/'+nii_name+'.nii.gz')
+        shutil.copyfile(cii_file,fmriprep_path+'/'+cii_name+'.dtseries.nii')
+        shutil.copyfile(motion_regress,fmriprep_path+'/'+tsv_name+'.tsv')
+        shutil.copyfile(anat_file_fake,ant_path+'/'+mni2t1)
+        shutil.copyfile(anat_file_fake,ant_path+'/'+t12mni)
+        nii_cmd = 'jo -p RepetitionTime=0.72 SkullStripped=false '+ 'TaskName='+run[6:11]+' > '+fmriprep_path+'/'+nii_name+'.json'
+        os.system(nii_cmd)
+        c_json = 'jo -p RepetitionTime=0.72 SkullStripped=false '+'TaskName='+run[6:11]+' > '+ fmriprep_path+'/'+cii_name+'.json'
+        os.system(c_json)
+        cii_cmd = ('jo -p RepetitionTime=0.72 '+'grayordinates=91k '+ 'space="HCP grayordinates" ' +  
+            'surface=fsLR '+ 'surface_density=32k '+'volume=MNI152NLin6Asym '+'TaskName='+run[6:11]+' > '+ 
+        fmriprep_path+'/'+ cii_name+'.dtseries.json')
+        os.system(cii_cmd)
+        tsv_cmd = 'jo -p LR="1 2 3"' + ' > '+fmriprep_path +'/'+tsv_name+'.json'
+        os.system(tsv_cmd)
+```
+you need to notice the `**anat_file_fake **` just a fake file which dose not use in post-process, it is required by xcp-abcd for check step.
+
