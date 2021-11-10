@@ -17,11 +17,11 @@ Considering for the standard process of fMRI data, we use the fMRIPrep and XCP-A
 
 Here, we use python to do all steps. First, we can check the file status by using _**os**_ and _**pandas**_.
 ```
-data_recommnd = '/HCPD/rfMRI_PrepRecommand_Package_1188937/fmriresults01/'
-data_unpre = '/HCPD/rfMRI_PrepUnclean/'
+data_recommnd = '/HCPD/rfMRI_PrepRecommand_Package_1188937/fmriresults01/' #this directory store the hcp processed data,mainly for motion txt 
+data_unpre = '/HCPD/rfMRI_PrepUnclean/' #this directory store the hcp minimal processed data,mainly for nii file and cii file 
 data_re_list = os.listdir(data_recommnd)
 da_unpre_list = os.listdir(data_unpre)
-data_all_have = list(set(da_unpre_list).intersection(set(data_re_list)))
+data_all_have = list(set(da_unpre_list).intersection(set(data_re_list))) # get common subject name list
 runs = ('rfMRI_REST1_AP','rfMRI_REST1_PA','rfMRI_REST2_AP','rfMRI_REST2_PA')
 time = 1
 for name in data_all_have:
