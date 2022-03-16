@@ -18,3 +18,4 @@
 * [fMRI process pipeline: HCPD_dataset](https://github.com/zaixulab-CIBR/utils/wiki/fMRI-process-pipeline:--HCPD_dataset)  
    1. [Step1: HCPD data structure](https://github.com/zaixulab-CIBR/utils/wiki/fMRI-process-pipeline:--HCPD_dataset#step1-hcpd-data-structure)  
    2. [Step2: Convert HCPD data into BIDS](https://github.com/zaixulab-CIBR/utils/wiki/fMRI-process-pipeline:--HCPD_dataset#step2-convert-hcpd-data-into-bids)  
+   3. [Step3: HCPD task fMRI activation regressor](https://github.com/zaixulab-CIBR/utils/wiki/fMRI-process-pipeline:--HCPD_dataset#step3-hcpd-task-fmri-activation-regressor)
