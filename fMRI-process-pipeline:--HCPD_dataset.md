@@ -257,6 +257,7 @@ Somtimes, we need to regress task effects from the BOLD timeseries for  “pseud
 3. Regress out the effects of task via a general linear model implemented with xcp_d.
 ```
 ## 1. Create a task event timing array.  
-In general, we have the design matrix of task event time, such as:  
+In general, we have the design matrix of task event time, such as follow matrix, you can get it from the eprime or psychopy or whatever was used to play your task for subject.  
 
-![image](https://user-images.githubusercontent.com/53160585/158514343-80ae16e6-842f-4783-b548-7a1f53822d20.png)
+![image](https://user-images.githubusercontent.com/53160585/158514343-80ae16e6-842f-4783-b548-7a1f53822d20.png)  
+Values in this colum should same the length of the TR as your fMRI data. Values in this column should equal either 0 or 1; each volume during which the task event was being tested should = 1, all others should = 0.  
