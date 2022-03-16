@@ -287,6 +287,7 @@ def loadTaskTiming(timefile, trLength):
 data = pd.read_csv('/GPFS/cuizaixu_lab_permanent/Public_Data/HCPD/code/taskfmri/CARIT_timedesign.csv',sep=',',header=None)#task time point as same as above picture
 time_matrix=np.array(data.to_numpy()).flatten() 
 data_regressors = loadTaskTiming(time_matrix.T, 0.8)# use a function to convolve the task time design matrix
+regressors_table.to_csv('/GPFS/cuizaixu_lab_permanent/Public_Data/HCPD/processed_data/rsfMRI/fmriprep_task_no_MSM/AP/CARIT/sub-HCD0001305/func/sub-HCD0001305_task-CARIT_acq-AP_desc-custom_timeseries.tsv')#you should save the regressor arrary into the right subject BIDS folder(func) and names as BIDS style for convnient using through xcp_d
 ``` 
 and you can visualize the time block design and the bold response according to this time block design by using such code:  
 ```
@@ -300,4 +301,13 @@ plt.show
 ```
 ![image](https://user-images.githubusercontent.com/53160585/158522668-2cba2659-d0f0-487d-88eb-c4418a0cfb82.png)
 
-
+## 3.Regress out the effects of task via a general linear model implemented with xcp_d.
+Now, we can use the xcp_d to regress the task activation information from task bold data use follow scripts:
+```
+singularity exec --cleanenv -B /GPFS/cuizaixu_lab_permanent/Public_Data/HCPD/processed_data/rsfMRI/fmriprep_task_no_MSM/AP/CARIT/:/fmriprep  /
+-B /GPFS/cuizaixu_lab_permanent/Public_Data/HCPD/processed_data/rsfMRI/xcp_abcd_task/AP/CARIT:/out /
+-B /home/cuizaixu_lab/wuguowei/.cache:/home/xcp_abcd/.cache / 
+-B /GPFS/cuizaixu_lab_permanent/Public_Data/HCPD/processed_data/rsfMRI/work/AP/CARIT:/work /
+$IMG xcp_abcd /fmriprep /out participant -w /work --cifti --participant-label HCD0001305 -p 36P -f 10 --despike --lower-bpf 0.01 --upper-bpf 0.08 --smoothing 6 --verbose --resource-monitor -c /fmriprep/sub-HCD0001305/func  
+```
+you should note, the regressor tsv file was stored in `/GPFS/cuizaixu_lab_permanent/Public_Data/HCPD/processed_data/rsfMRI/fmriprep_task_no_MSM/AP/CARIT/sub-HCD0001305/func` and it has been mounting into the directory of xcp_d container: `/fmriprep`. 
