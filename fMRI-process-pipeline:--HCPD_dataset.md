@@ -261,3 +261,43 @@ In general, we have the design matrix of task event time, such as follow matrix,
 
 ![image](https://user-images.githubusercontent.com/53160585/158514343-80ae16e6-842f-4783-b548-7a1f53822d20.png)  
 Values in this colum should same the length of the TR as your fMRI data. Values in this column should equal either 0 or 1; each volume during which the task event was being tested should = 1, all others should = 0.  
+## 2.  Convolve task events with a spm style hemodynamic response function (HRF)  
+And then, we can convolve above task time column with a spm HRF, a spm hrf would be like this:
+```
+from nipy.modalities.fmri.hemodynamic_models import spm_hrf
+import matplotlib.pyplot as plt
+trLength=0.72
+spm_hrfTS = spm_hrf(trLength, oversampling=1)
+plt.plot(np.arange(0,len(spm_hrfTS)), spm_hrfTS, color='red', marker='o', linestyle='dashed',linewidth=2, markersize=12)
+```
+![image](https://user-images.githubusercontent.com/53160585/158519987-7ff6496c-9496-44c2-8fcd-a7fc26ef1dc1.png)  
+you will notice that the hrf shape would be affected by length of TR. Now we can use below code to convolve the task time column with HRF:  
+```
+def loadTaskTiming(timefile, trLength):
+    stimMat = timefile
+    # Convolve taskstim regressors based on SPM canonical HRF (likely period of task-induced activity)
+    stimMat = timefile
+    taskStims_HRF = np.zeros(stimMat.shape)
+    spm_hrfTS = spm_hrf(trLength, oversampling=1)
+    tmpconvolve = np.convolve(stimMat, spm_hrfTS)
+    taskLength = len(stimMat)
+    taskStims_HRF = tmpconvolve[:taskLength]  # Make sure to cut off at the end of the run
+    taskRegressors = taskStims_HRF.copy()
+    return taskRegressors
+data = pd.read_csv('/GPFS/cuizaixu_lab_permanent/Public_Data/HCPD/code/taskfmri/CARIT_timedesign.csv',sep=',',header=None)#task time point as same as above picture
+time_matrix=np.array(data.to_numpy()).flatten() 
+data_regressors = loadTaskTiming(time_matrix.T, 0.8)# use a function to convolve the task time design matrix
+``` 
+and you can visualize the time block design and the bold response according to this time block design by using such code:  
+```
+plt.figure(figsize=(20, 6))
+plt.plot(np.arange(0,len(data_regressors)), data_regressors, color='blue', marker='o', linestyle='dashed',linewidth=1, markersize=5)
+plt.xticks([x for x in range(max(np.arange(0,len(data_regressors))) + 20) if x % 20 == 0]) 
+plt.show
+plt.plot(np.arange(0,len(time_matrix.T)), time_matrix.T, color='red', marker='o', linestyle='dashed',linewidth=1, markersize=5)
+plt.xticks([x for x in range(max(np.arange(0,len(time_matrix.T))) + 20) if x % 20 == 0]) 
+plt.show
+```
+![image](https://user-images.githubusercontent.com/53160585/158522668-2cba2659-d0f0-487d-88eb-c4418a0cfb82.png)
+
+
