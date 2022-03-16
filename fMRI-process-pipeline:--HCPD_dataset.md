@@ -304,10 +304,11 @@ plt.show
 ## 3.Regress out the effects of task via a general linear model implemented with xcp_d.
 Now, we can use the xcp_d to regress the task activation information from task bold data use follow scripts:
 ```
-singularity exec --cleanenv -B /GPFS/cuizaixu_lab_permanent/Public_Data/HCPD/processed_data/rsfMRI/fmriprep_task_no_MSM/AP/CARIT/:/fmriprep  /
--B /GPFS/cuizaixu_lab_permanent/Public_Data/HCPD/processed_data/rsfMRI/xcp_abcd_task/AP/CARIT:/out /
--B /home/cuizaixu_lab/wuguowei/.cache:/home/xcp_abcd/.cache / 
--B /GPFS/cuizaixu_lab_permanent/Public_Data/HCPD/processed_data/rsfMRI/work/AP/CARIT:/work /
-$IMG xcp_abcd /fmriprep /out participant -w /work --cifti --participant-label HCD0001305 -p 36P -f 10 --despike --lower-bpf 0.01 --upper-bpf 0.08 --smoothing 6 --verbose --resource-monitor -c /fmriprep/sub-HCD0001305/func  
+singularity exec --cleanenv -B /GPFS/cuizaixu_lab_permanent/Public_Data/HCPD/processed_data/rsfMRI/fmriprep_task_no_MSM/AP/CARIT/:/fmriprep  \
+-B /GPFS/cuizaixu_lab_permanent/Public_Data/HCPD/processed_data/rsfMRI/xcp_abcd_task/AP/CARIT:/out \
+-B /home/cuizaixu_lab/wuguowei/.cache:/home/xcp_abcd/.cache \ 
+-B /GPFS/cuizaixu_lab_permanent/Public_Data/HCPD/processed_data/rsfMRI/work/AP/CARIT:/work \
+$IMG xcp_abcd /fmriprep /out participant -w /work --cifti --participant-label HCD0001305 -p 36P -f 10 --despike --lower-bpf 0.01 \
+--upper-bpf 0.08 --smoothing 6 --verbose --resource-monitor -c /fmriprep/sub-HCD0001305/func  
 ```
 you should note, the regressor tsv file was stored in `/GPFS/cuizaixu_lab_permanent/Public_Data/HCPD/processed_data/rsfMRI/fmriprep_task_no_MSM/AP/CARIT/sub-HCD0001305/func` and it has been mounting into the directory of xcp_d container: `/fmriprep`. 
