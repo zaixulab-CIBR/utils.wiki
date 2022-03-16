@@ -251,6 +251,7 @@ for (subname,j) in zip(sublist,trange(len(sublist))):
 ```
 # Step3: HCPD task fMRI activation regressor
 Somtimes, we need to regress task effects from the BOLD timeseries for  “pseudo-resting state” timeseriesis calculation, which can be performed in 3 steps: 
-```1. Create a task event timing array. 
+```  
+1. Create a task event timing array. 
 2. Convolve task events with a spm style hemodynamic response function (HRF)
 3. Regress out the effects of task via a general linear model implemented with xcp_d```
