@@ -254,4 +254,8 @@ Somtimes, we need to regress task effects from the BOLD timeseries for  “pseud
 ```  
 1. Create a task event timing array. 
 2. Convolve task events with a spm style hemodynamic response function (HRF)
-3. Regress out the effects of task via a general linear model implemented with xcp_d```
+3. Regress out the effects of task via a general linear model implemented with xcp_d.
+```
+## 1. Create a task event timing array.  
+In general, we have the design matrix of task event time, such as:
+![image](https://user-images.githubusercontent.com/53160585/158514343-80ae16e6-842f-4783-b548-7a1f53822d20.png)
